@@ -1,10 +1,10 @@
-import React, { useRef, useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import type { CSSProperties, DragEvent, ChangeEvent } from 'react'
-import { statementsApi } from '@/api/statements'
-import { apiRequest } from '@/lib/api/_base'
-import { getVisitorId, getPublicTenantId } from '@/lib/visitor'
-import { recordPublicUsage } from '@/lib/publicUsage'
-import type { BatchFileStatus, BatchJobStatus, SavedJob } from '@/types'
+import { statementsApi } from '../api/statements'
+import { apiRequest } from '../lib/api/_base'
+import { getVisitorId, getPublicTenantId } from '../lib/visitor'
+import { recordPublicUsage } from '../lib/publicUsage'
+import type { BatchFileStatus, BatchJobStatus, SavedJob } from '../types'
 
 const isSidecar = import.meta.env.VITE_MODE === 'sidecar'
 
@@ -51,7 +51,6 @@ export default function UploadPage() {
   const [selectedForMerge, setSelectedForMerge] = useState<Set<string>>(new Set())
   const [merging, setMerging] = useState(false)
   const [downloadingJobId, setDownloadingJobId] = useState<string | null>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
 
   // Reactive auth flag — re-evaluated when the sidecar receives a token via
   // postMessage (App.tsx dispatches a 'storage' event after storing it).
@@ -335,6 +334,7 @@ export default function UploadPage() {
     })
   }
 
+  const [pickerFocused, setPickerFocused] = useState(false)
   const canSubmit = files.length > 0 && !uploading && !activeJobId
   const isDone =
     jobStatus &&
@@ -355,19 +355,29 @@ export default function UploadPage() {
       {/* Drop zone */}
       {!activeJobId && (
         <div
-          style={{ ...dropZoneStyle, ...(dragging ? dropZoneActiveStyle : {}) }}
-          onClick={() => inputRef.current?.click()}
+          style={{
+            ...dropZoneStyle,
+            position: 'relative',
+            outline: pickerFocused ? '3px solid #2563eb' : undefined,
+            ...(dragging ? dropZoneActiveStyle : {}),
+          }}
           onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
           onDragLeave={() => setDragging(false)}
           onDrop={(e: DragEvent<HTMLDivElement>) => onDrop(e)}
         >
           <input
-            ref={inputRef}
+            aria-label="Choose CSV or PDF bank statements"
+            disabled={uploading}
             type="file"
             multiple
             accept={ACCEPTED}
-            style={{ display: 'none' }}
-            onChange={(e: ChangeEvent<HTMLInputElement>) => addFiles(e.target.files)}
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
+            onFocus={() => setPickerFocused(true)}
+            onBlur={() => setPickerFocused(false)}
+            onChange={(e: ChangeEvent<HTMLInputElement>) => {
+              addFiles(e.target.files)
+              e.target.value = ''
+            }}
           />
           <div style={dropIconStyle}>↑</div>
           <div style={{ fontSize: 14, color: '#374151', fontWeight: 500 }}>
