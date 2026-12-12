@@ -9,7 +9,7 @@
  * API key auth uses the X-API-Key header if a token is stored.
  */
 
-import { getVisitorId, getPublicTenantId } from '@/lib/visitor'
+import { getVisitorId, getPublicTenantId } from '../visitor'
 
 const BASE = '/api/v1'
 

@@ -14,8 +14,8 @@
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { recordPublicUsage } from '@/lib/publicUsage'
-import { statementsApi } from '@/api/statements'
+import { recordPublicUsage } from '../lib/publicUsage'
+import { statementsApi } from '../api/statements'
 
 export default function PublicDownloadPage() {
   const [searchParams] = useSearchParams()

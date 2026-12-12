@@ -1,5 +1,5 @@
-import { apiRequest, apiBlobRequest } from '@/lib/api/_base'
-import type { BatchJobStatus, BatchUploadResponse, UploadResponse } from '@/types'
+import { apiRequest, apiBlobRequest } from '../lib/api/_base'
+import type { BatchJobStatus, BatchUploadResponse, UploadResponse } from '../types'
 
 const PREFIX = '/statement-tools'
 
